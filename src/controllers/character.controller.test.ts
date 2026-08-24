@@ -61,8 +61,26 @@ describe('getCharacter', () => {
 
     expect(mockedGetCharacterById).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ error: 'id is required' });
+    expect(res.json).toHaveBeenCalledWith({ error: 'id must be a number' });
     expect(next).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['letters', 'abc'],
+    ['a comma-separated list', '1,2'],
+    ['a decimal', '1.5'],
+    ['a negative number', '-1'],
+    ['an encoded path segment', '..%2f..%2flocation'],
+  ])('responds with 400 and skips the service call for a malformed id (%s: %s)', async (_label, id) => {
+    const req = { params: { id } } as unknown as Request;
+    const res = makeRes();
+    const next: NextFunction = vi.fn();
+
+    await getCharacter(req, res, next);
+
+    expect(mockedGetCharacterById).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ error: 'id must be a number' });
   });
 
   it('forwards service errors to the error-handling middleware', async () => {
