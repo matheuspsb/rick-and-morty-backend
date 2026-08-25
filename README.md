@@ -82,7 +82,18 @@ src/
   controllers/# validação de entrada e orquestração dos services
   routes/     # definição das rotas do Express
   app.ts      # composição do app (rotas, 404, error handler)
-  server.ts   # entrypoint (listen)
+  server.ts   # entrypoint local (listen) — usado em dev/npm start
+api/
+  index.ts    # entrypoint serverless (Vercel) — reexporta o app do src/app.ts
 ```
 
 Fluxo em camadas: `routes` → `controllers` → `services` → API externa, com tratamento de erro centralizado em [src/middlewares/errorHandler.ts](src/middlewares/errorHandler.ts).
+
+## Deploy (Vercel)
+
+O Express roda como uma única função serverless em [api/index.ts](api/index.ts) (reexporta o mesmo `app` de `src/app.ts` — `server.ts`/`app.listen` só é usado localmente). O [vercel.json](vercel.json) reescreve todas as rotas para essa função, então os endpoints continuam em `/character/:id` e `/episodes/:ids/characters`, sem prefixo `/api`.
+
+1. Importe o repositório na Vercel (framework preset "Other" — não há build de frontend aqui).
+2. Configure `BASE_URL` como variável de ambiente se quiser sobrescrever o default (`PORT` não é necessário, a Vercel gerencia isso).
+3. CORS já está liberado para qualquer origem (`app.use(cors())`), então o frontend na Vercel funciona sem configuração extra.
+4. Depois do deploy, aponte o `VITE_API_URL` do frontend para a URL gerada (ex.: `https://seu-projeto.vercel.app`).
