@@ -22,6 +22,32 @@ npm start      # sem reload
 
 Por padrão o servidor sobe em `http://localhost:3000`.
 
+## Rodando com Docker
+
+O [Dockerfile](Dockerfile) faz build multi-stage: compila o TypeScript (`npm run build` → `dist/`) num estágio, e o estágio final de produção só tem `dist/` + dependências de produção, rodando como usuário não-root, com healthcheck em `/character/1`.
+
+```bash
+docker build -t rick-morty-backend .
+docker run -p 3000:3000 rick-morty-backend
+```
+
+Pra subir backend **e** frontend juntos com um comando só (via [docker-compose.yml](docker-compose.yml)), os dois repositórios precisam estar clonados **lado a lado, na mesma pasta pai**:
+
+```
+algum-diretorio/
+├── rick-and-morty-backend/    (este repositório)
+└── rick-and-morty-frontend/
+```
+
+```bash
+git clone https://github.com/matheuspsb/rick-and-morty-backend.git
+git clone https://github.com/matheuspsb/rick-and-morty-frontend.git
+cd rick-and-morty-backend
+docker compose up --build
+```
+
+> O `docker-compose.yml` referencia o frontend pelo caminho relativo `../rick-and-morty-frontend` — se a pasta tiver outro nome, o build falha. O mesmo arquivo existe em ambos os repositórios, então `docker compose up` funciona de dentro de qualquer um dos dois.
+
 ## Variáveis de ambiente
 
 | Variável   | Obrigatória | Default                                | Descrição                              |
@@ -82,7 +108,7 @@ src/
   controllers/# validação de entrada e orquestração dos services
   routes/     # definição das rotas do Express
   app.ts      # composição do app (rotas, 404, error handler)
-  server.ts   # entrypoint local (listen) — usado em dev/npm start
+  server.ts   # entrypoint local (listen) — usado em dev/npm start/Docker
 api/
   index.ts    # entrypoint serverless (Vercel) — reexporta o app do src/app.ts
 ```
