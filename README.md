@@ -97,3 +97,7 @@ O Express roda como uma única função serverless em [api/index.ts](api/index.t
 2. Configure `BASE_URL` como variável de ambiente se quiser sobrescrever o default (`PORT` não é necessário, a Vercel gerencia isso).
 3. CORS já está liberado para qualquer origem (`app.use(cors())`), então o frontend na Vercel funciona sem configuração extra.
 4. Depois do deploy, aponte o `VITE_API_URL` do frontend para a URL gerada (ex.: `https://seu-projeto.vercel.app`).
+
+> **Nota de versão:** o `typescript` deste projeto está fixado em `^6.0.x`. A versão `7.x` quebrava o build na Vercel
+> (`TS2688: Cannot find type definition file for 'node'` — o builder usa o compilador nativo do TS 7 para transpilar
+> a function em `api/`, que não resolve `@types/node` corretamente nesse ambiente).
